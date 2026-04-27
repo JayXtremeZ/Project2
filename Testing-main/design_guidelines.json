@@ -1,0 +1,130 @@
+{
+  "theme_selection": {
+    "domain": "Property Management SaaS / Real Estate Dashboard",
+    "theme": "LIGHT",
+    "archetype": "4 (Swiss & High-Contrast) modified for White-Label SaaS",
+    "reasoning": "Since this is a white-label dashboard handling dense tabular data (rent rolls, utilities, maintenance), it needs a highly structural, clean baseline. We use the Swiss High-Contrast archetype (crisp borders, neutral grays, stark white) so the end-user's customized brand colors (hero banners, buttons) pop against a professional, sterile but beautiful canvas."
+  },
+  "color_palette": {
+    "background": "#FFFFFF",
+    "surface": "#F9FAFB",
+    "surface_hover": "#F3F4F6",
+    "text_primary": "#090A0B",
+    "text_secondary": "#6B7280",
+    "border": "#E5E7EB",
+    "default_brand_colors": {
+      "primary": "#0A34D9",
+      "primary_hover": "#0827A3",
+      "accent_gold": "#BC8C37",
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "danger": "#EF4444"
+    },
+    "note": "The default_brand_colors should be configurable in the 'Brand Studio'. The baseline must remain strictly monochrome (grays/whites/blacks) to allow any brand color to work."
+  },
+  "typography": {
+    "fonts": {
+      "headings": "Outfit",
+      "body": "Plus Jakarta Sans",
+      "mono": "JetBrains Mono"
+    },
+    "rules": {
+      "h1": "text-4xl tracking-tight font-semibold",
+      "h2": "text-2xl tracking-tight font-semibold",
+      "h3": "text-xl font-medium",
+      "body": "text-sm text-gray-600 leading-relaxed",
+      "data_tables": "text-sm font-medium",
+      "currency": "font-mono tracking-tight"
+    }
+  },
+  "spacing_and_layout": {
+    "strategy": "The Control Room Grid",
+    "container": "w-full max-w-screen-2xl mx-auto px-4 md:px-8",
+    "dashboard_grid": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6",
+    "kpi_cards": "col-span-1 rounded-lg border border-gray-200 bg-white p-6 shadow-sm",
+    "main_chart_table": "col-span-1 lg:col-span-3 rounded-lg border border-gray-200 bg-white overflow-hidden",
+    "sidebar": "w-64 border-r border-gray-200 bg-white flex-shrink-0 h-screen sticky top-0",
+    "data_density": "Use compact spacing (py-2 px-4) for data tables to fit more rows. Use generous spacing (p-8) for Brand Studio setup pages."
+  },
+  "surface_strategies": {
+    "cards": "Flat solid surfaces with sharp 1px borders (border-gray-200). Avoid large blurry drop shadows. Use shadow-sm for elevation.",
+    "tables": "Grid Borders pattern. Expose the skeleton. border-b border-gray-100 on rows, sticky headers with bg-gray-50.",
+    "brand_studio_hero": "Allow uploading a hero image. Put a max overlay opacity of bg-black/40 so the user's custom brand text is readable."
+  },
+  "components": {
+    "navigation": {
+      "type": "Sidebar + Sticky Topbar",
+      "details": "Sidebar for module switching (Properties, Tenants, Rental Register, Utilities). Topbar for global search, user profile, and Day/Night theme toggle."
+    },
+    "data_tables": {
+      "type": "Shadcn Table (Customized)",
+      "details": "Must have sticky headers. Include pagination and empty states. Right-align all currency columns (PGK). Use JetBrains Mono for numbers."
+    },
+    "kpi_metrics": {
+      "type": "Bento Grid Cards",
+      "details": "Display Occupancy %, Rent Roll, Overdue Alerts. Include mini-sparklines or trend badges (e.g., '+5% from last month')."
+    },
+    "brand_studio": {
+      "type": "Form + Live Preview",
+      "details": "Shadcn Form to upload Logo, pick 6 colors, and define Login Title. Use a split layout: Form on the left, Live Dashboard Preview on the right."
+    },
+    "interactive": {
+      "type": "Shadcn Primitives",
+      "details": "Use Shadcn Tabs for Utilities (Water, Land, Garbage). Use Sonner for toast notifications on saves."
+    }
+  },
+  "motion": {
+    "transitions": "transition-all duration-200 ease-out",
+    "hover_states": "-translate-y-[2px] shadow-md border-primary/50 on interactive cards",
+    "page_load": "staggered fade-in for dashboard bento widgets"
+  },
+  "media_assets": {
+    "properties": [
+      {
+        "url": "https://images.unsplash.com/photo-1559329146-807aff9ff1fb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBhcGFydG1lbnQlMjBidWlsZGluZyUyMGV4dGVyaW9yfGVufDB8fHx8MTc3NzEzNDk0N3ww&ixlib=rb-4.1.0&q=85",
+        "description": "Modern apartment building exterior, use in Properties Register gallery."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1761165308179-d8de8f78bc49?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBhcGFydG1lbnQlMjBidWlsZGluZyUyMGV4dGVyaW9yfGVufDB8fHx8MTc3NzEzNDk0N3ww&ixlib=rb-4.1.0&q=85",
+        "description": "Balconies view, use as secondary property thumbnail."
+      },
+      {
+        "url": "https://images.pexels.com/photos/33230969/pexels-photo-33230969.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Contemporary architecture, use for property cards."
+      }
+    ],
+    "avatars": [
+      {
+        "url": "https://images.unsplash.com/photo-1655249493799-9cee4fe983bb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwNTYxODl8MHwxfHNlYXJjaHw0fHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc3NzA2NTM5Nnww&ixlib=rb-4.1.0&q=85",
+        "description": "Tenant Avatar 1"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1576558656222-ba66febe3dec?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc3NzA2NTM5Nnww&ixlib=rb-4.1.0&q=85",
+        "description": "Tenant Avatar 2"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1769636929388-99eff95d3bf1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwzfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc3NzA2NTM5Nnww&ixlib=rb-4.1.0&q=85",
+        "description": "Tenant Avatar 3"
+      }
+    ],
+    "brand_backgrounds": [
+      {
+        "url": "https://images.unsplash.com/photo-1758800601236-38ec33203307?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMG1vZGVybiUyMGdsYXNzJTIwYXJjaGl0ZWN0dXJlJTIwZGFya3xlbnwwfHx8fDE3NzcxMzQ5NTd8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Abstract modern glass architecture. Use as default Hero Banner in Login and Dashboard."
+      },
+      {
+        "url": "https://images.pexels.com/photos/6985132/pexels-photo-6985132.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Premium dynamic gradient. Use as alternative login background."
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "1. Setup the layout with a Sidebar on the left and a Topbar. The Topbar must contain the Theme Toggle.",
+    "2. Implement the 'White-Label Context' either via a React Context or a mock configuration object that injects the primary color, logo, and company name globally.",
+    "3. Dashboard Hero: Add a visually striking top section in the dashboard showing the uploaded Brand Hero Image with an overlay, greeting the user and showing aggregate KPIs.",
+    "4. Implement the Data Tables using Shadcn UI. Ensure columns like Rent, Utilities, and Expenses format currency in PGK (Papua New Guinea Kina) using the Mono font.",
+    "5. For the 'Brand Studio', create a 2-column layout. Left side: controls to upload logo, set colors, and input brand strings. Right side: a scaled-down interactive preview of the dashboard.",
+    "6. Do not use generic 'Inter' font. Import and use 'Outfit' for headings and 'Plus Jakarta Sans' for body. Use '@phosphor-icons/react' for professional, duotone-capable iconography.",
+    "7. All critical interactive elements MUST have `data-testid` attributes (e.g., `data-testid=\"login-submit-button\"`, `data-testid=\"save-brand-settings\"`)."
+  ]
+}

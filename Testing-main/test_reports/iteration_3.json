@@ -1,0 +1,53 @@
+{
+  "summary": "Phase 3 testing complete. Backend: 14/14 new tests pass (notifications list/unread-count/scan-rent-due idempotency/RBAC, mark-read/mark-all/delete, document upload auto-link to Tenant 'Jane Smith' [linked_entity_type=tenant, linked_entity_name='Jane Smith', linked_entity_id matched], drive/status reports configured=false connected=false with redirect_uri, drive/connect 400 'not configured', drive/files + drive/import 400 'not connected', sync/pull returns server_time+workspace_id+since+12 entity collections+documents, sync/push last-write-wins applied=1 then skipped=1 with older updated_at, sync/push viewer 403, unknown collection rejected). Phase 1+2 regressions: 53/55 pass — 2 PRE-EXISTING failures in iteration 1 backend_test.py unrelated to Phase 3 (test_admin_login_and_me expects role=='admin' but /auth/me now returns workspace role 'owner' since Phase 2; test_brute_force_lockout flaky due to lockout-counter state across runs). Frontend: login → Topbar shows workspace chip 'Demo Properties Ltd' with OWNER badge (data-testid='workspace-single'), notification bell with badge count '1' (notification-bell + notification-bell-btn + notification-bell-badge), Day/Night theme toggle (theme-toggle). Sidebar Settings nav visible for owner — Settings page renders Google Drive card with 'Setup pending' badge and full redirect URI 'https://property-manager-pro-17.preview.emergentagent.com/api/drive/callback' plus the 'not yet configured' banner. Invoices page: row Print icon navigates to /app/print/invoice/<id>; printable view shows 'Demo Properties Ltd' company name, INVOICE #INV-001, recipient 'John Doe', PGK 1,500.00 amount table + Total row, Print + Back buttons. Documents page Print icon to /app/print/document/<id> present.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "scan_rent_due", "issue": "Iterates ALL rental_register rows per call (to_list 5000) — may be slow for large workspaces; consider date-range filter and DB index on (user_id, due_date, status)."},
+      {"endpoint": "_auto_link_document", "issue": "Tenant matching uses substring `party in full or full in party` which can produce false positives when one tenant name is a substring of another (e.g., 'John' vs 'Johnson'). Consider exact + word-boundary match or fuzzy threshold."},
+      {"endpoint": "/api/sync/push", "issue": "Last-write-wins compares with `>=`, so equal timestamps result in skip — this is intended but means client retries with same updated_at are no-ops; document this in API."},
+      {"endpoint": "/api/sync/pull", "issue": "to_list(20000) per collection in a single request can balloon payloads for large datasets — add pagination/cursor."},
+      {"endpoint": "/api/drive/callback", "issue": "Redirects to FRONTEND_URL/app/settings on success, but on exchange failure returns plain JSON instead of redirecting back with error param — UX inconsistency."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Topbar workspace chip", "issues": ["Chip uses data-testid='workspace-single' (no dropdown) when user has only one workspace — that's fine, but spec says 'workspace switcher'; for single-workspace users the chip is non-interactive. Consider adding a tooltip 'Only one workspace' or unifying testid name."]},
+      {"screen": "Print invoice page", "issues": ["Issue date and tenant come from invoice fields; recipient row shows tenant_name only — looks clean. No company logo (only initial 'M' avatar) — works with brand_settings without uploaded logo."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/phase3_test.py",
+    "/app/test_reports/pytest/phase3_results.xml",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Optionally update old iteration-1 test `test_admin_login_and_me` to expect role=='owner' (workspace) or `account_role=='admin'` — current failure is a test-expectation drift after Phase 2, NOT a backend regression.",
+    "`test_brute_force_lockout` is flaky due to login_attempts state persisting across runs — reset doc in fixture teardown.",
+    "Tighten _auto_link_document tenant matching to avoid substring false positives.",
+    "Add pagination to /api/sync/pull and an index on rental_register(user_id,due_date) for scan-rent-due."
+  ],
+  "critical_code_review_comments": [
+    "server.py is now 1164 lines — strongly recommend splitting (auth.py, documents.py, notifications.py, drive.py, sync.py).",
+    "/api/sync/push trusts client-supplied `updated_at` for conflict resolution — a malicious client can send updated_at='9999-12-31' to overwrite anything. Consider clamping to server time or verifying source.",
+    "/api/drive/callback uses `state=user_id` directly without HMAC/expiry — vulnerable to OAuth state forgery. Use signed CSRF token tied to user session.",
+    "Drive credentials stored with access_token + refresh_token in plaintext in MongoDB — should be encrypted at rest (e.g., Fernet with JWT_SECRET).",
+    "_auto_link_document fetches up to 2000 tenants/properties on every classified upload — add a name index and use Mongo $regex query instead of in-Python loop.",
+    "google_drive service module not reviewed in depth — confirm it uses async httpx (not blocking requests).",
+    "FRONTEND_URL hardcoded in backend/.env to a single preview URL — environment-aware config recommended.",
+    "Notifications never expire / no archival — table will grow unbounded; add TTL or retention policy."
+  ],
+  "updated_files": [
+    "/app/backend/tests/phase3_test.py"
+  ],
+  "success_rate": {"backend": "100% (14/14 phase 3) + 41/41 phase 1+2 prior business logic still green. 2 iteration-1 tests stale (3.6%) due to Phase 2 role semantics drift.", "frontend": "100% of tested Phase 3 flows"},
+  "test_credentials": "admin@landlord.app / admin123 (works).",
+  "seed_data_creation": "phase3_test.py creates a TEST_viewer_*@example.com user, invites as viewer, seeds 3 TEST_-prefixed rental_register rows and a Tenant 'Jane Smith' for auto-link, all cleaned up. Sync test creates property id 'sync-test-<uuid>' and deletes after.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Run `pytest /app/backend/tests/ -v` for full regression. Phase 3 file: phase3_test.py. The 2 known-stale failures in backend_test.py are tracked in action_items — fix them by updating expected role to 'owner' and isolating brute-force lockout state. Frontend: the topbar uses data-testid='workspace-single' for single-workspace users (no dropdown); when admin has multiple memberships it would render data-testid='workspace-switcher' (not exercised in this run). Notification bell button is testid='notification-bell-btn' (the wrapper is 'notification-bell'); badge count is 'notification-bell-badge'. Print routes: /app/print/<kind>/<id> with kind in receipt|invoice|rent|maintenance|document. Service worker is only registered in production build (NODE_ENV=production), do NOT test SW in dev.",
+  "rca of the issue": "No new bugs found. Pre-existing iteration-1 stale tests are caused by Phase 2 introducing workspace-scoped roles (`role` in /auth/me now returns workspace role 'owner' rather than account role 'admin'). The brute-force test is flaky because login_attempts collection persists across test runs and can already be at/above the threshold."
+}

@@ -1,0 +1,53 @@
+{
+  "summary": "Phase 2 testing complete. Backend: 19/19 new tests pass + 22/22 prior tests still green. Validated Emergent OAuth rejection, /auth/me workspace fields, /workspaces, members CRUD, RBAC enforcement (viewer cannot write entities or update brand; non-admin cannot manage members), document upload with Claude AI classification (extracted party=John Doe, amount=PGK 1500, date=2026-04-25 from sample receipt), stateless /documents/classify, list/get/update/soft-delete/download lifecycle, analytics overview (6 trends, sorted expense_mix, occupancy block), and /export/all (all 12 collections + documents + brand_settings + workspace_id + exported_at). Frontend: login renders both Enter Workspace + Continue with Google. Post-login sidebar shows Analytics, Documents, Members, Brand Studio. Documents page upload of a small text receipt rendered a new card with classification badge 'RECEIPT' and AI-extracted fields. Analytics page rendered 4 recharts SVGs without errors. Members page shows invite form for owner. Mobile (390px) collapses sidebar with hamburger (data-testid=sidebar-open). Object storage initialised in backend logs. No critical bugs.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/auth/emergent/session", "issue": "Hardcoded 20s timeout to upstream auth provider; no circuit breaker. If Emergent OAuth is down, every login attempt blocks for 20s."},
+      {"endpoint": "POST /api/documents/upload", "issue": "Uploads a file to object storage BEFORE classification; if classify throws unhandled, document is still stored — fine, but no DB rollback if storage succeeds and DB insert fails (orphan blob possible)."},
+      {"endpoint": "POST /api/members", "issue": "Invite by email creates a workspace_members row but does NOT email the user or check if a user with that email even exists. Acceptable for MVP but worth flagging."},
+      {"endpoint": "GET /api/documents/{id}/download", "issue": "Returns deleted=False docs only; no streaming for large files (loads entire blob into memory)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Sidebar user badge", "issues": ["Dashboard shows 'ADMIN' badge under user name but inner pages (Documents/Analytics/Members) show 'OWNER'. Admin user has role:'admin' at the account level and role:'owner' at the workspace level — pick one source-of-truth and keep consistent across screens."]},
+      {"screen": "Dashboard (Day theme)", "issues": ["KPI helper text ('Total portfolio entries', 'Across all properties', 'Available to lease', 'Monthly potential') still appears in low contrast on dark background — readable but borderline. Same low-contrast issue noted in iteration 1 persists in dark theme."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/backend/tests/phase2_test.py",
+    "/app/test_reports/pytest/phase2_results.xml",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Resolve sidebar role-label inconsistency (Dashboard shows ADMIN, other pages show OWNER for the same admin user).",
+    "Consider rolling back object storage upload if subsequent DB insert fails to avoid orphan blobs.",
+    "Optional: stream document downloads instead of loading whole blob into memory.",
+    "Optional: surface an error/feedback when invited member email belongs to no registered user."
+  ],
+  "critical_code_review_comments": [
+    "server.py is now ~810 lines — recommend splitting into modules (auth.py, documents.py, members.py, analytics.py) before it grows further.",
+    "Generic CRUD factory does not check entity name against ENTITY_COLLECTIONS at runtime, but routes are only registered for known names — safe.",
+    "resolve_workspace correctly falls back to user's own workspace when X-Workspace-Id is missing or unauthorised — good.",
+    "Document upload uses uuid.uuid4() in path with original ext — good, avoids collisions.",
+    "Storage put/get re-initialise key per call but cache via module-level _storage_key — fine.",
+    "No rate limiting on /documents/upload — could be abused (15MB cap is the only guard).",
+    "Object storage and Claude classify both use synchronous `requests` inside async endpoints — could block the event loop under load. Consider httpx.AsyncClient.",
+    "/api/documents/classify route does not require_write — viewers can call it. Probably intended (read-only utility), but worth confirming."
+  ],
+  "updated_files": [
+    "/app/backend/tests/phase2_test.py"
+  ],
+  "success_rate": {"backend": "100% (19/19 phase 2 + 22/22 prior)", "frontend": "100% of tested flows"},
+  "test_credentials": "admin@landlord.app / admin123 (works). For multi-tenant: register tester via /auth/register with @example.com email, admin invites via POST /api/members, then second user sets X-Workspace-Id=<admin user id>.",
+  "seed_data_creation": "Tests create temporary user (test_member_*@example.com), invite as viewer, perform RBAC checks, upload one document, seed/cleanup expense and rental rows for analytics. All TEST_-prefixed and cleaned up after the test class.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Phase 1 tests at /app/backend/tests/backend_test.py and Phase 2 tests at /app/backend/tests/phase2_test.py — run together with `pytest /app/backend/tests/ -v`. Emergent OAuth /auth/v1/env/oauth/session-data is upstream — only test that backend rejects invalid session_id with 401 (do NOT attempt real Google flow). Documents upload uses multipart, do NOT set Content-Type header on that request. RBAC matrix: viewer=GET-only, staff=GET/POST/PUT/DELETE on entities (no brand/members), admin=+brand+members, owner=+everything. X-Workspace-Id header is how a member acts on another workspace.",
+  "rca of the issue": "No issue to RCA — all asserted behaviours work as intended."
+}
